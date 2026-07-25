@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ColtTK — Интернет-телевидение</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #07070b;
+            --card: #111118;
+            --card-hover: #191923;
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #ffffff;
+            --muted: #92929d;
+            --accent: #8b5cf6;
+            --accent-2: #00e5ff;
+            --danger: #ff3b6b;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 10% 0%, rgba(139, 92, 246, 0.16), transparent 30%),
+                radial-gradient(circle at 90% 10%, rgba(0, 229, 255, 0.10), transparent 25%),
+                var(--bg);
+
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ================= HEADER ================= */
+
+        header {
+            height: 74px;
+            padding: 0 42px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            position: sticky;
+            top: 0;
+            z-index: 100;
+
+            background: rgba(7, 7, 11, 0.82);
+            backdrop-filter: blur(20px);
+
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 900;
+            letter-spacing: -1px;
+
+            background: linear-gradient(
+                90deg,
+                var(--accent),
+                var(--accent-2)
+            );
+
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo span {
+            font-weight: 400;
+        }
+
+        nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        nav button {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+
+            padding: 10px 16px;
+            border-radius: 12px;
+
+            font-size: 14px;
+            cursor: pointer;
+
+            transition: 0.25s;
+        }
+
+        nav button:hover,
+        nav button.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .search {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+
+            border-radius: 14px;
+            padding: 10px 14px;
+        }
+
+        .search input {
+            width: 180px;
+
+            border: none;
+            outline: none;
+
+            color: white;
+            background: transparent;
+            font-size: 14px;
+        }
+
+        .search input::placeholder {
+            color: var(--muted);
+        }
+
+        /* ================= MAIN ================= */
+
+        main {
+            max-width: 1450px;
+            margin: auto;
+            padding: 45px 42px 80px;
+        }
+
+        .hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 30px;
+
+            margin-bottom: 45px;
+        }
+
+        .hero-text h1 {
+            font-size: clamp(34px, 5vw, 62px);
+            line-height: 1.05;
+            margin-bottom: 18px;
+
+            letter-spacing: -2px;
+        }
+
+        .hero-text h1 span {
+            background: linear-gradient(
+                90deg,
+                var(--accent),
+                var(--accent-2)
+            );
+
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-text p {
+            color: var(--muted);
+            font-size: 17px;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .hero-badge {
+            padding: 16px 22px;
+
+            border-radius: 18px;
+
+            background: rgba(139, 92, 246, 0.10);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+
+            color: #d8caff;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        /* ================= SECTION ================= */
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 25px;
+        }
+
+        .section-header span {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* ================= LIVE ================= */
+
+        .live-card {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+
+            min-height: 330px;
+
+            overflow: hidden;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(139, 92, 246, 0.18),
+                    rgba(0, 229, 255, 0.05)
+                ),
+                var(--card);
+
+            border: 1px solid var(--border);
+            border-radius: 26px;
+
+            margin-bottom: 48px;
+        }
+
+        .live-info {
+            padding: 38px;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .live-label {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+
+            color: #ff6b8c;
+            font-size: 13px;
+            font-weight: bold;
+
+            margin-bottom: 20px;
+        }
+
+        .live-dot {
+            width: 9px;
+            height: 9px;
+
+            border-radius: 50%;
+            background: var(--danger);
+
+            box-shadow: 0 0 14px var(--danger);
+        }
+
+        .live-info h2 {
+            font-size: 34px;
+            margin-bottom: 12px;
+        }
+
+        .live-info p {
+            color: var(--muted);
+            line-height: 1.6;
+            max-width: 500px;
+        }
+
+        .watch-button {
+            width: fit-content;
+
+            margin-top: 25px;
+            padding: 13px 22px;
+
+            border: none;
+            border-radius: 13px;
+
+            background: linear-gradient(
+                90deg,
+                var(--accent),
+                #6d4cff
+            );
+
+            color: white;
+            font-weight: bold;
+
+            cursor: pointer;
+
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.35);
+
+            transition: 0.25s;
+        }
+
+        .watch-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 35px rgba(139, 92, 246, 0.6);
+        }
+
+        .live-preview {
+            min-height: 330px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background:
+                radial-gradient(
+                    circle,
+                    rgba(139, 92, 246, 0.25),
+                    transparent 55%
+                );
+        }
+
+        .preview-logo {
+            width: 150px;
+            height: 150px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 38px;
+
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+
+            font-size: 42px;
+            font-weight: 900;
+
+            box-shadow:
+                0 0 40px rgba(139, 92, 246, 0.3),
+                inset 0 0 30px rgba(255, 255, 255, 0.03);
+        }
+
+        /* ================= CATEGORIES ================= */
+
+        .categories {
+            display: flex;
+            gap: 10px;
+
+            overflow-x: auto;
+            padding-bottom: 8px;
+
+            margin-bottom: 30px;
+        }
+
+        .category {
+            flex-shrink: 0;
+
+            padding: 11px 17px;
+
+            color: var(--muted);
+
+            border: 1px solid var(--border);
+            border-radius: 14px;
+
+            background: rgba(255, 255, 255, 0.035);
+
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .category:hover,
+        .category.active {
+            color: white;
+
+            background: rgba(139, 92, 246, 0.18);
+            border-color: rgba(139, 92, 246, 0.45);
+        }
+
+        /* ================= CHANNEL GRID ================= */
+
+        .channels-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fill, minmax(220px, 1fr));
+
+            gap: 18px;
+        }
+
+        .channel-card {
+            position: relative;
+
+            padding: 20px;
+
+            min-height: 205px;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+
+            background: var(--card);
+
+            border: 1px solid var(--border);
+            border-radius: 22px;
+
+            cursor: pointer;
+
+            transition:
+                transform 0.25s,
+                background 0.25s,
+                border 0.25s;
+        }
+
+        .channel-card:hover {
+            transform: translateY(-5px);
+
+            background: var(--card-hover);
+
+            border-color: rgba(139, 92, 246, 0.45);
+
+            box-shadow:
+                0 15px 35px rgba(0, 0, 0, 0.25),
+                0 0 25px rgba(139, 92, 246, 0.08);
+        }
+
+        .channel-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .channel-logo {
+            width: 68px;
+            height: 68px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 19px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(139, 92, 246, 0.25),
+                    rgba(0, 229, 255, 0.1)
+                );
+
+            border: 1px solid rgba(255, 255, 255, 0.08);
+
+            font-size: 22px;
+            font-weight: 900;
+        }
+
+.channel-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 10px;
+}
+
+        .favorite {
+            width: 34px;
+            height: 34px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border: none;
+            border-radius: 10px;
+
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.05);
+
+            cursor: pointer;
+            font-size: 17px;
+        }
+
+        .favorite:hover {
+            color: #ffd166;
+        }
+
+        .channel-info h3 {
+            font-size: 17px;
+            margin-bottom: 7px;
+        }
+
+        .channel-info p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .live-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+
+            margin-top: 13px;
+
+            color: #ff6b8c;
+            font-size: 12px;
+        }
+
+        .live-status::before {
+            content: "";
+
+            width: 6px;
+            height: 6px;
+
+            border-radius: 50%;
+            background: var(--danger);
+
+            box-shadow: 0 0 8px var(--danger);
+        }
+
+        /* ================= PLAYER MODAL ================= */
+
+        .modal {
+            position: fixed;
+            inset: 0;
+
+            z-index: 200;
+
+            display: none;
+            align-items: center;
+            justify-content: center;
+
+            padding: 20px;
+
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(15px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .player-window {
+            width: min(1000px, 100%);
+
+            background: #0d0d13;
+
+            border: 1px solid var(--border);
+            border-radius: 25px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 30px 100px rgba(0, 0, 0, 0.7),
+                0 0 50px rgba(139, 92, 246, 0.12);
+        }
+
+        .player-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 18px 22px;
+
+            border-bottom: 1px solid var(--border);
+        }
+
+        .player-title {
+            font-weight: bold;
+        }
+
+        .close-button {
+            width: 36px;
+            height: 36px;
+
+            border: none;
+            border-radius: 10px;
+
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.06);
+
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .close-button:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .video-container {
+            aspect-ratio: 16 / 9;
+
+            background: #000;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .player-footer {
+            padding: 18px 22px;
+
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* ================= FOOTER ================= */
+
+        footer {
+            padding: 30px 42px;
+
+            border-top: 1px solid var(--border);
+
+            color: var(--muted);
+            text-align: center;
+
+            font-size: 13px;
+        }
+
+        footer strong {
+            color: white;
+        }
+
+        /* ================= MOBILE ================= */
+
+        @media (max-width: 850px) {
+
+            header {
+                padding: 0 20px;
+            }
+
+            nav {
+                display: none;
+            }
+
+            .search input {
+                width: 110px;
+            }
+
+            main {
+                padding: 30px 20px 60px;
+            }
+
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .hero-badge {
+                white-space: normal;
+            }
+
+            .live-card {
+                grid-template-columns: 1fr;
+            }
+
+            .live-preview {
+                min-height: 220px;
+            }
+
+            .channels-grid {
+                grid-template-columns:
+                    repeat(auto-fill, minmax(160px, 1fr));
+            }
+
+            .channel-card {
+                min-height: 185px;
+                padding: 16px;
+            }
+
+            .channel-logo {
+                width: 58px;
+                height: 58px;
+            }
+        }
+
+        @media (max-width: 500px) {
+
+            header {
+                height: 65px;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+
+            .search {
+                padding: 8px 10px;
+            }
+
+            .search input {
+                width: 80px;
+            }
+
+            .hero-text h1 {
+                font-size: 38px;
+            }
+
+            .live-info {
+                padding: 25px;
+            }
+
+            .live-info h2 {
+                font-size: 27px;
+            }
+
+            .channels-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .channel-card {
+                min-height: 170px;
+            }
+
+            .channel-info h3 {
+                font-size: 14px;
+            }
+
+            .channel-info p {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= HEADER ================= -->
+
+    <header>
+
+        <div class="logo">
+            Colt<span>TK</span>
+        </div>
+
+        <nav>
+    <button
+        class="active"
+        onclick="showNormalChannels()"
+    >
+        Главная
+    </button>
+
+    <button
+        onclick="showNormalChannels()"
+    >
+        📺 Каналы
+    </button>
+
+    <button>
+        ⭐ Избранное
+    </button>
+
+<button onclick="showTV()">
+    📺 ТВ
+</button>
+
+<button onclick="showRadio()">
+    📻 Радио
+</button>
+</nav>
+
+        <div class="search">
+            🔍
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Найти канал..."
+            >
+        </div>
+
+    </header>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <main>
+
+        <!-- HERO -->
+
+        <section class="hero">
+
+            <div class="hero-text">
+
+                <h1>
+                    Телевидение
+                    <span>по-новому.</span>
+                </h1>
+
+                <p>
+                    Смотри любимые телеканалы онлайн
+                    в красивом и удобном интерфейсе ColtTK.
+                </p>
+
+            </div>
+
+            <div class="hero-badge">
+    ✦ ColtTK v0.1 · Beta
+    <br>
+    <span id="clock">00:00:00</span>
+</div>
+
+        </section>
+
+
+        <!-- LIVE -->
+
+        <section>
+
+            <div class="section-header">
+                <h2>🔴 Сейчас в эфире</h2>
+                <span id="channelCount">0 каналов</span>
+            </div>
+
+            <div class="live-card">
+
+                <div class="live-info">
+
+                    <div class="live-label">
+                        <span class="live-dot"></span>
+                        ПРЯМОЙ ЭФИР
+                    </div>
+
+                    <h2 id="liveTitle">
+                        ColtTK Live
+                    </h2>
+
+                    <p id="liveDescription">
+                        Выберите телеканал ниже,
+                        чтобы начать просмотр.
+                    </p>
+
+                    <button
+                        class="watch-button"
+                        onclick="openPlayer()"
+                    >
+                        ▶ Смотреть эфир
+                    </button>
+
+                </div>
+
+                <div class="live-preview">
+
+                    <div class="preview-logo">
+                        CTK
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CHANNELS -->
+
+        <section>
+
+            <div class="section-header">
+               <h2 id="sectionTitle">📺 Телеканалы</h2>
+               <span id="sectionSubtitle">Выберите канал</span>
+            </div>
+
+
+            <!-- CATEGORIES -->
+
+            <div
+    class="categories"
+    id="normalCategories"
+>
+
+    <button
+        class="category active"
+        data-category="Все"
+    >
+        Все
+    </button>
+
+    <button
+        class="category"
+        data-category="Федеральные"
+    >
+        Федеральные
+    </button>
+
+    <button
+        class="category"
+        data-category="Новости"
+    >
+        Новости
+    </button>
+
+    <button
+        class="category"
+        data-category="Кино"
+    >
+        Кино
+    </button>
+
+    <button
+        class="category"
+        data-category="Спорт"
+    >
+        Спорт
+    </button>
+
+    <button
+        class="category"
+        data-category="Музыка"
+    >
+        Музыка
+    </button>
+
+    <button
+        class="category"
+        data-category="Детские"
+    >
+        Детские
+    </button>
+
+</div>
+
+
+
+            <!-- CHANNELS -->
+
+            <div
+                class="channels-grid"
+                id="channelsGrid"
+            ></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ================= PLAYER ================= -->
+
+    <div
+        class="modal"
+        id="playerModal"
+    >
+
+        <div class="player-window">
+
+            <div class="player-header">
+
+                <div
+                    class="player-title"
+                    id="playerTitle"
+                >
+                    ColtTK Player
+                </div>
+
+                <button
+                    class="close-button"
+                    onclick="closePlayer()"
+                >
+                    ✕
+                </button>
+
+            </div>
+
+
+            <div class="video-container">
+
+    <video
+        id="videoPlayer"
+        controls
+        autoplay
+        style="display:block;"
+    ></video>
+
+    <audio
+    id="audioPlayer"
+    controls
+    autoplay
+    style="display:none; width:100%;"
+></audio>
+
+</div>
+
+
+            <div
+                class="player-footer"
+                id="playerFooter"
+            >
+                ColtTK · Интернет-телевидение
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer>
+
+        <strong>ColtTK</strong>
+        · Интернет-телевидение нового поколения
+
+        <br><br>
+
+        © 2026 ColtTK
+        Взял идею сервиса, опираясь на сервис copella.live Тараса Руснака
+
+    </footer>
+
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
+    <script>
+
+        /*
+        =====================================================
+        КАНАЛЫ COLTTK
+
+        Здесь позже можно добавлять реальные M3U8-потоки.
+
+        Пример:
+
+        stream: "https://example.com/live/index.m3u8"
+
+        =====================================================
+        */
+
+        const channels = [
+
+    {
+        name: "Первый канал",
+        short: "1",
+        logo: "https://static.wikia.nocookie.net/tvpedia/images/e/ee/%D0%9F%D0%B5%D1%80%D0%B2%D1%8B%D0%B9_%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB_%28%D1%81_2023%2C_%D1%8D%D1%84%D0%B8%D1%80%29.png/revision/latest?cb=20240801090924&path-prefix=ru",
+        category: "Федеральные",
+        type: "normal",
+        description: "Федеральный телеканал",
+        stream: "http://46.32.176.50/perviy/index.m3u8"
+    },
+
+    {
+        name: "Россия 1",
+        short: "Р1",
+        logo: "https://static.wikia.nocookie.net/tvpedia/images/1/1d/%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D1%8F_1_%282011%2C_%D0%BC%D0%BE%D0%BD%D0%BE%29.svg/revision/latest/scale-to-width-down/182?cb=20210904203151&path-prefix=ru",
+        category: "Федеральные",
+        type: "normal",
+        description: "Новости, сериалы и передачи",
+        stream: "http://46.32.176.50/rossiya1/index.m3u8"
+    },
+
+    {
+        name: "НТВ",
+        short: "НТВ",
+        logo: "https://static.wikia.nocookie.net/tvpedia/images/1/1a/NTV_logo_2003.svg/revision/latest/scale-to-width-down/200?cb=20220403101423&path-prefix=ru",
+        category: "Федеральные",
+        type: "normal",
+        description: "Информационно-развлекательный канал",
+        stream: "http://176.118.197.101/NTV/index.m3u8"
+    },
+
+    {
+        name: "Россия 24",
+        short: "24",
+        logo: "https://static.wikia.nocookie.net/tvpedia/images/c/ce/%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D1%8F_24_%28%D1%81_2026%2C_%D1%8D%D1%84%D0%B8%D1%80%29.png/revision/latest/scale-to-width-down/220?cb=20260630112209&path-prefix=ru",
+        category: "Новости",
+        type: "normal",
+        description: "Информационный телеканал",
+        stream: "http://77.232.131.211/Rossiya24/index.m3u8"
+    },
+
+    {
+        name: "РБК",
+        short: "РБК",
+        logo: "https://static.wikia.nocookie.net/tvpedia/images/6/6c/%D0%A0%D0%91%D0%9A_%28%D1%81_25_%D0%B4%D0%B5%D0%BA%D0%B0%D0%B1%D1%80%D1%8F_2023_%D0%B3%D0%BE%D0%B4%D0%B0%29.png/revision/latest/scale-to-width-down/220?cb=20240103155433&path-prefix=ru",
+        category: "Новости",
+        type: "normal",
+        description: "Деловые новости",
+        stream: "https://s70378.cdn.ngenix.net/rbc/2/index.m3u8"
+    },
+
+    {
+        name: "Пятый канал",
+        short: "5",
+        logo: "https://static.wikia.nocookie.net/tvpedia/images/6/6f/%D0%9F%D1%8F%D1%82%D1%8B%D0%B9_%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB_8.svg/revision/latest/scale-to-width-down/220?cb=20231128062057&path-prefix=ru",
+        category: "Федеральные",
+        type: "normal",
+        description: "Новости, сериалы и фильмы",
+        stream: "http://31.131.141.195:8000/play/1050/index.m3u8"
+    },
+
+    {
+        name: "СТС",
+        short: "СТС",
+        logo: "https://static.wikia.nocookie.net/tvpedia/images/8/88/STS_Russia_2017.svg/revision/latest/scale-to-width-down/220?cb=20211001150844&path-prefix=ru",
+        category: "Кино",
+        type: "normal",
+        description: "Развлекательный телеканал",
+        stream: "http://45.145.32.13:20440/ctc/index.m3u8?token=test"
+    },
+
+    {
+        name: "ТНТ",
+        short: "ТНТ",
+        logo: "https://static.wikia.nocookie.net/tvpedia/images/c/c3/%D0%A2%D0%9D%D0%A2_%28%D1%81_23.07.2022%2C_%D1%8D%D1%84%D0%B8%D1%80%D0%BD%D1%8B%D0%B9%29.png/revision/latest/scale-to-width-down/185?cb=20260408122830&path-prefix=ru",
+        category: "Кино",
+        type: "normal",
+        description: "Сериалы и развлекательные шоу",
+        stream: "http://31.131.141.195:8000/play/2090/index.m3u8"
+    },
+
+    {
+        name: "Матч ТВ",
+        short: "МАТЧ",
+        logo: "https://static.wikia.nocookie.net/tvpedia/images/1/11/%D0%9C%D0%B0%D1%82%D1%87_%D0%A2%D0%92_%282015%2C_%D0%B7%D0%BE%D0%BB%D0%BE%D1%82%D1%8B%D0%B5_%D0%B1%D1%83%D0%BA%D0%B2%D1%8B%2C_%D1%87%D1%91%D1%80%D0%BD%D1%8B%D0%B9_%D1%84%D0%BE%D0%BD%2C_%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D1%83%D0%B5%D1%82%D1%81%D1%8F_%D0%BD%D0%B0_%D1%81%D0%B0%D0%B9%D1%82%D0%B5%29.svg/revision/latest/scale-to-width-down/220?cb=20211026193729&path-prefix=ru",
+        category: "Спорт",
+        type: "normal",
+        description: "Спортивный телеканал",
+        stream: "http://46.32.176.50/matchtv/index.m3u8"
+    },
+
+    {
+        name: "МУЗ-ТВ",
+        short: "M",
+        logo: "https://static.wikia.nocookie.net/tvpedia/images/3/3f/%D0%9C%D1%83%D0%B7-%D0%A2%D0%92_%282021%29.svg/revision/latest?cb=20220214141841&path-prefix=ru",
+        category: "Музыка",
+        type: "normal",
+        description: "Музыкальный телеканал",
+        stream: "http://31.131.141.195:8000/play/2100/index.m3u8"
+    },
+
+    {
+        name: "Карусель",
+        short: "К",
+        logo: "https://static.wikia.nocookie.net/tvpedia/images/a/ae/Karusel_2022.svg/revision/latest/scale-to-width-down/220?cb=20230329181043&path-prefix=ru",
+        category: "Детские",
+        type: "normal",
+        description: "Детский телеканал",
+        stream: "https://stream.smotrim.ru/hls2/karusel/playlist_3.m3u8"
+    },
+
+    {
+        name: "Пятница!",
+        short: "ПТ",
+        logo: "https://static.wikia.nocookie.net/tvpedia/images/0/0a/%D0%9F%D1%8F%D1%82%D0%BD%D0%B8%D1%86%D0%B0_%28%D0%B1%D0%B5%D0%BB%D1%8B%D0%B9%29.svg/revision/latest/scale-to-width-down/1000?cb=20240614053129&path-prefix=ru",
+        category: "Кино",
+        type: "normal",
+        description: "Развлекательный телеканал",
+        stream: "http://31.131.141.195:8000/play/2060/index.m3u8"
+    }
+
+];
+
+const radioStations = [
+
+    {
+        name: "Европа Плюс",
+        short: "EP",
+        logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6OCVgN8W77ovoRf8zxgGTRRoqDVEdu4JEK_pHY9h94A&s=10",
+        description: "Музыка 24/7",
+        stream: "https://hls-01-regions.emgsound.ru/11_msk/112/playlist.m3u8"
+    },
+
+    {
+        name: "Русское Радио",
+        short: "РР",
+        logo: "https://upload.wikimedia.org/wikipedia/ru/thumb/0/03/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%BE%D0%B5_%D1%80%D0%B0%D0%B4%D0%B8%D0%BE.png/250px-%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%BE%D0%B5_%D1%80%D0%B0%D0%B4%D0%B8%D0%BE.png",
+        description: "Русские хиты",
+        stream: "https://hls-01-rusradio.hostingradio.ru/rusradio/96/playlist.m3u8"
+    },
+
+    {
+        name: "ENERGY",
+        short: "NRJ",
+        logo: "https://upload.wikimedia.org/wikipedia/ru/5/50/NRG_Radio.jpg",
+        description: "Hit Music Only",
+        stream: "https://hls-01-gpm.hostingradio.ru/energyfm495/128/playlist.m3u8"
+    }
+
+];
+
+
+        let currentChannel = null;
+        let currentCategory = "Все";
+
+        let currentMode = "tv";
+        let currentRegion = null;
+
+
+        const grid =
+            document.getElementById("channelsGrid");
+
+        const searchInput =
+            document.getElementById("searchInput");
+
+        const channelCount =
+            document.getElementById("channelCount");
+
+        const liveTitle =
+            document.getElementById("liveTitle");
+
+        const liveDescription =
+            document.getElementById("liveDescription");
+
+        const modal =
+            document.getElementById("playerModal");
+
+        const videoPlayer =
+            document.getElementById("videoPlayer");
+
+        const audioPlayer =
+            document.getElementById("audioPlayer");
+
+        const playerTitle =
+            document.getElementById("playerTitle");
+
+        const playerFooter =
+            document.getElementById("playerFooter");
+
+
+        /*
+        =====================================================
+        ОТОБРАЖЕНИЕ КАНАЛОВ
+        =====================================================
+        */
+        function renderChannels() {
+
+    grid.innerHTML = "";
+
+    const search = searchInput.value.toLowerCase().trim();
+
+    let filteredChannels = [];
+
+    if (currentMode === "tv") {
+
+        filteredChannels = channels.filter(channel => {
+
+            const matchesCategory =
+                currentCategory === "Все" ||
+                channel.category === currentCategory;
+
+            const matchesSearch =
+                channel.name.toLowerCase().includes(search);
+
+            return matchesCategory && matchesSearch;
+
+        });
+
+    } else if (currentMode === "radio") {
+
+        filteredChannels = radioStations.filter(station => {
+
+            return station.name
+                .toLowerCase()
+                .includes(search);
+
+        });
+
+    }
+
+    channelCount.textContent =
+        `${filteredChannels.length} каналов`;
+
+    if (filteredChannels.length === 0) {
+
+        grid.innerHTML = `
+            <div style="
+                color:#92929d;
+                padding:30px;
+                grid-column:1/-1;
+            ">
+                Ничего не найдено 😔
+            </div>
+        `;
+
+        return;
+    }
+
+    filteredChannels.forEach(channel => {
+
+        const card = document.createElement("div");
+        card.className = "channel-card";
+
+        card.innerHTML = `
+            <div class="channel-top">
+
+                <div class="channel-logo">
+                    <img
+                        src="${channel.logo}"
+                        alt="${channel.name}"
+                        style="
+                            width:100%;
+                            height:100%;
+                            object-fit:contain;
+                        "
+                    >
+                </div>
+
+                <button
+                    class="favorite"
+                    onclick="event.stopPropagation(); addFavorite('${channel.name}')"
+                >
+                    ☆
+                </button>
+
+            </div>
+
+            <div class="channel-info">
+
+                <h3>${channel.name}</h3>
+
+                <p>${channel.description}</p>
+
+                <div class="live-status">
+                    ${currentMode === "radio" ? "Радио" : "В эфире"}
+                </div>
+
+            </div>
+        `;
+
+        card.onclick = () => selectChannel(channel);
+
+        grid.appendChild(card);
+
+    });
+
+}
+
+
+        /*
+        =====================================================
+        ВЫБОР КАНАЛА
+        =====================================================
+        */
+
+        function selectChannel(channel) {
+
+            currentChannel =
+                channel;
+
+
+            liveTitle.textContent =
+                channel.name;
+
+
+            liveDescription.textContent =
+                channel.description;
+
+
+            openPlayer();
+
+        }
+
+
+        /*
+        =====================================================
+        ОТКРЫТИЕ ПЛЕЕРА
+        =====================================================
+        */
+
+        let hls = null;
+
+function openPlayer() {
+
+if (currentChannel.type === "radio") {
+
+    modal.classList.add("active");
+
+    videoPlayer.style.display = "none";
+    audioPlayer.style.display = "block";
+
+    audioPlayer.src = currentChannel.stream;
+
+    audioPlayer.play().catch(()=>{});
+
+    playerTitle.textContent = currentChannel.name;
+    playerFooter.textContent = "📻 ColtTK Radio";
+
+    return;
+}
+
+    if (!currentChannel) {
+        currentChannel = channels[0];
+    }
+
+    playerTitle.textContent = currentChannel.name;
+    playerFooter.textContent = `${currentChannel.name} · ColtTK`;
+
+    modal.classList.add("active");
+
+    if (hls) {
+        hls.destroy();
+        hls = null;
+    }
+
+    videoPlayer.pause();
+    videoPlayer.removeAttribute("src");
+    videoPlayer.load();
+
+    if (!currentChannel.stream) {
+        playerFooter.textContent = "Поток не указан";
+        return;
+    }
+
+    if (window.Hls && Hls.isSupported()) {
+
+        hls = new Hls({
+            lowLatencyMode: true,
+            enableWorker: true,
+            backBufferLength: 30,
+            maxBufferLength: 20,
+            maxMaxBufferLength: 30,
+            liveSyncDurationCount: 3,
+            liveMaxLatencyDurationCount: 6,
+            manifestLoadingTimeOut: 10000,
+            levelLoadingTimeOut: 10000,
+            fragLoadingTimeOut: 20000,
+            startLevel: -1,
+            capLevelToPlayerSize: true
+        });
+
+        hls.loadSource(currentChannel.stream);
+        hls.attachMedia(videoPlayer);
+
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            videoPlayer.play().catch(() => {});
+        });
+
+        hls.on(Hls.Events.ERROR, (event, data) => {
+
+            if (!data.fatal) return;
+
+            switch (data.type) {
+
+                case Hls.ErrorTypes.NETWORK_ERROR:
+                    hls.startLoad();
+                    break;
+
+                case Hls.ErrorTypes.MEDIA_ERROR:
+                    hls.recoverMediaError();
+                    break;
+
+                default:
+                    hls.destroy();
+                    hls = null;
+                    break;
+            }
+
+        });
+
+    } else if (videoPlayer.canPlayType("application/vnd.apple.mpegurl")) {
+
+        videoPlayer.src = currentChannel.stream;
+
+        videoPlayer.onloadedmetadata = () => {
+            videoPlayer.play().catch(() => {});
+        };
+
+    } else {
+
+        playerFooter.textContent = "HLS не поддерживается этим браузером";
+
+    }
+
+}
+
+        /*
+        =====================================================
+        ЗАКРЫТИЕ ПЛЕЕРА
+        =====================================================
+        */
+
+        function closePlayer() {
+
+    modal.classList.remove("active");
+
+    // Видео
+    videoPlayer.pause();
+    videoPlayer.removeAttribute("src");
+    videoPlayer.load();
+
+    // Радио
+    audioPlayer.pause();
+    audioPlayer.removeAttribute("src");
+    audioPlayer.load();
+
+    audioPlayer.style.display = "none";
+    videoPlayer.style.display = "block";
+
+    // HLS
+    if (hls) {
+        hls.destroy();
+        hls = null;
+    }
+
+}
+
+
+        /*
+        =====================================================
+        ИЗБРАННОЕ
+        =====================================================
+        */
+
+        function addFavorite(name) {
+
+            alert(
+                `${name} добавлен в избранное ⭐`
+            );
+
+        }
+
+
+        /*
+        =====================================================
+        ПОИСК
+        =====================================================
+        */
+
+        searchInput.addEventListener(
+            "input",
+            renderChannels
+        );
+
+
+        /*
+        =====================================================
+        КАТЕГОРИИ
+        =====================================================
+        */
+
+        document
+            .querySelectorAll(".category")
+            .forEach(button => {
+
+                button.addEventListener(
+                    "click",
+                    () => {
+
+                        document
+                            .querySelectorAll(
+                                ".category"
+                            )
+                            .forEach(
+                                item =>
+                                item.classList.remove(
+                                    "active"
+                                )
+                            );
+
+
+                        button.classList.add(
+                            "active"
+                        );
+
+
+                        currentCategory =
+                            button.dataset.category;
+
+
+                        renderChannels();
+
+                    }
+                );
+
+            });
+
+
+        /*
+        =====================================================
+        ЗАКРЫТИЕ ПО КЛИКУ ВНЕ ПЛЕЕРА
+        =====================================================
+        */
+
+        modal.addEventListener(
+            "click",
+            event => {
+
+                if (
+                    event.target === modal
+                ) {
+
+                    closePlayer();
+
+                }
+
+            }
+        );
+
+
+        /*
+        =====================================================
+        ESC — ЗАКРЫТЬ ПЛЕЕР
+        =====================================================
+        */
+
+        document.addEventListener(
+            "keydown",
+            event => {
+
+                if (
+                    event.key === "Escape"
+                ) {
+
+                    closePlayer();
+
+                }
+
+            }
+        );
+
+function updateClock() {
+
+    const now = new Date();
+
+    const time = now.toLocaleTimeString([], {
+        hour12: false
+    });
+
+    document.getElementById("clock").textContent = time;
+
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+function showRadio() {
+
+    grid.innerHTML = "";
+
+    channelCount.textContent =
+        `${radioStations.length} станций`;
+
+    radioStations.forEach(station => {
+
+        const card = document.createElement("div");
+
+        card.className = "channel-card";
+
+        card.innerHTML = `
+            <div class="channel-top">
+                <div class="channel-logo">📻</div>
+            </div>
+
+            <div class="channel-info">
+                <h3>${station.name}</h3>
+                <p>${station.description}</p>
+                <div class="live-status">
+                    В эфире
+                </div>
+            </div>
+        `;
+
+        card.onclick = () => {
+
+            currentChannel = station;
+            currentChannel.type = "radio";
+
+            openPlayer();
+
+        };
+
+        grid.appendChild(card);
+
+    });
+
+}
+
+function showTV() {
+
+    currentMode = "tv";
+
+    document.getElementById("sectionTitle").textContent =
+        "📺 Телеканалы";
+
+    document.getElementById("sectionSubtitle").textContent =
+        "Выберите канал";
+
+    renderChannels();
+}
+
+function showRadio() {
+
+    currentMode = "radio";
+
+    document.getElementById("sectionTitle").textContent =
+        "📻 Радиостанции";
+
+    document.getElementById("sectionSubtitle").textContent =
+        "Выберите радиостанцию";
+
+    renderChannels();
+}
+
+        /*
+        =====================================================
+        ЗАПУСК
+        =====================================================
+        */
+
+        renderChannels();
+
+    </script>
+
+</body>
+</html>
